@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
+  RefreshControl,
   ScrollView,
   StatusBar,
   TextInput,
@@ -63,6 +64,17 @@ export default function HomeScreen() {
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      // TODO: Products are hardcoded; replace this delay with the real fetch
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -115,6 +127,15 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#927D65"
+            colors={["#927D65"]}
+            progressBackgroundColor="#FBF9F3"
+          />
+        }
       >
         {/* GREETING */}
         <View style={styles.greetingSection}>
