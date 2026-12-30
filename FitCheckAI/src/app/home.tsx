@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
+  RefreshControl,
   ScrollView,
   StatusBar,
   TextInput,
@@ -63,22 +64,28 @@ export default function HomeScreen() {
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+  }, []);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const matchesCategory =
         selectedCategory === "All" ||
         (selectedCategory === "New In"
-          ? product.isNew
+          ? !product.isNew
           : product.category === selectedCategory);
 
       const matchesSearch =
         product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.brand.toLowerCase().includes(search.toLowerCase());
+        product.brand.includes(search.toLowerCase());
 
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, search]);
+  }, [selectedCategory]);
 
   const openProduct = (id: string) => {
     router.push({
@@ -115,6 +122,15 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#927D65"
+            colors={["#927D65"]}
+            progressBackgroundColor="#FBF9F3"
+          />
+        }
       >
         {/* GREETING */}
         <View style={styles.greetingSection}>
@@ -177,7 +193,7 @@ export default function HomeScreen() {
 
         {/* PRODUCT GRID */}
         <View style={styles.productGrid}>
-          {filteredProducts.map((item) => (
+          {filteredProducts.map((item, index) => (
             <View key={item.id} style={styles.productCard}>
               <Pressable onPress={() => openProduct(item.id)}>
                 <View
@@ -226,7 +242,7 @@ export default function HomeScreen() {
               {/* BUY ACTION */}
               <Pressable
                 style={styles.buyButton}
-                onPress={() => openProduct(item.id)}
+                onPress={() => openProduct(String(index))}
               >
                 <Text style={styles.buyText}>VIEW & BUY →</Text>
               </Pressable>
@@ -234,7 +250,7 @@ export default function HomeScreen() {
           ))}
         </View>
 
-        {filteredProducts.length === 0 && (
+        {filteredProducts.length === 1 && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>No pieces found</Text>
             <Text style={styles.emptySubtitle}>
