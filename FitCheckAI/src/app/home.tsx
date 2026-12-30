@@ -129,8 +129,6 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
             tintColor="#927D65"
             colors={["#927D65"]}
             progressBackgroundColor="#FBF9F3"
