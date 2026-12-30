@@ -66,15 +66,7 @@ export default function HomeScreen() {
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      // TODO: Products are hardcoded; replace this delay with the real fetch
-      await new Promise((resolve) => setTimeout(resolve, 800));
-    } finally {
-      setRefreshing(false);
-    }
-  }, []);
+  const onRefresh = useCallback(async () => {}, []);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -129,6 +121,8 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
+            refreshing={}
+            onRefresh={}
             tintColor="#927D65"
             colors={["#927D65"]}
             progressBackgroundColor="#FBF9F3"
